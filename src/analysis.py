@@ -107,3 +107,36 @@ def calculate_statistics(data):
         "average_total_goals": average_total_goals,
         "total_goals_per_match": total_goals_per_match,
     }
+
+
+def numpy_analysis(data):
+    # Одномерный массив из одного числового столбца CSV: FTHG.
+    home_goals = [
+        value for row in data
+        if (value := to_number(row.get("FTHG"))) is not None
+    ]
+    values = np.array(home_goals, dtype=float)
+
+    print("\n--- NumPy: одномерный массив FTHG ---")
+    print("Форма массива:", values.shape)
+    if values.size:
+        average = values.mean()
+        print("Среднее и максимум:", average, values.max())
+        above_average = values[values > average]
+        print("Количество значений выше среднего:", len(above_average))
+    else:
+        print("В столбце FTHG нет корректных числовых значений.")
+
+    # Двумерная таблица из двух числовых столбцов CSV: HS и AS.
+    shots_rows = []
+    for row in data:
+        home_shots = to_number(row.get("HS"))
+        away_shots = to_number(row.get("AS"))
+        if home_shots is not None and away_shots is not None:
+            shots_rows.append([home_shots, away_shots])
+
+    table = np.array(shots_rows, dtype=float).reshape((-1, 2))
+    print("\n--- NumPy: двумерная таблица HS и AS ---")
+    print("Форма таблицы:", table.shape)
+    print("Первые три строки и два столбца:")
+    print(table[:3, :2])
