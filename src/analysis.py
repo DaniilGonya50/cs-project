@@ -23,3 +23,22 @@ def to_number(value):
         return float(value)
     except (ValueError, AttributeError):
         return None
+
+
+def get_month(date):
+    """Возвращает месяц в формате ГГГГ-ММ."""
+    try:
+        day, month, year = date.strip().split("/")
+        year = int(year)
+
+        # В нашем наборе данных двухзначные годы относятся к 2000-м.
+        if year < 100:
+            year += 2000
+
+        month = int(month)
+        if not 1 <= month <= 12:
+            return None
+
+        return f"{year:04d}-{month:02d}"
+    except (ValueError, AttributeError):
+        return None
