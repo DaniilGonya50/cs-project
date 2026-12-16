@@ -217,3 +217,46 @@ def create_charts(stats, data):
         fig.tight_layout()
         fig.savefig(CHART_DIR / "shots_scatter.png", dpi=160)
         plt.close(fig)
+
+
+def save_results(stats):
+    """Записывает ровно шесть требуемых результатов в answers.txt."""
+    RESULT_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    lines = [
+        f"1. Количество прочитанных строк: {stats['rows_read']}",
+        (
+            "2. Среднее количество голов хозяев за матч "
+            f"(столбец FTHG): {stats['average_home_goals']:.2f}"
+        ),
+        f"3. Самая результативная команда: {stats['best_team']}",
+        "4. Количество голов по месяцам:",
+    ]
+
+    for month, goals in stats["monthly_goals"].items():
+        lines.append(f"   {month}: {goals}")
+
+    lines.extend([
+        "5. Сравнение двух групп:",
+        f"   Голы хозяев: {stats['home_goals_total']}",
+        f"   Голы гостей: {stats['away_goals_total']}",
+        (
+            "6. Среднее общее количество голов за матч "
+            f"(FTHG + FTAG): {stats['average_total_goals']:.2f}"
+        ),
+    ])
+
+    RESULT_FILE.write_text("\n".join(lines), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    data = load_csv(DATA_FILE)
+    stats = calculate_statistics(data)
+
+    numpy_analysis(data)
+    save_results(stats)
+    create_charts(stats, data)
+
+    print("Анализ завершён!")
+    print("Результаты:", RESULT_FILE)
+    print("Графики:", CHART_DIR)
