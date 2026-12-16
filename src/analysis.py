@@ -140,3 +140,80 @@ def numpy_analysis(data):
     print("Форма таблицы:", table.shape)
     print("Первые три строки и два столбца:")
     print(table[:3, :2])
+
+
+def create_charts(stats, data):
+    """Создаёт графики по основным результатам анализа."""
+    CHART_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. Голы по месяцам.
+    months = list(stats["monthly_goals"].keys())
+    monthly_values = list(stats["monthly_goals"].values())
+
+    if months:
+        fig, ax = plt.subplots()
+        ax.plot(months, monthly_values, marker="o")
+        ax.set_title("Количество голов по месяцам")
+        ax.set_xlabel("Месяц")
+        ax.set_ylabel("Количество голов")
+        ax.tick_params(axis="x", rotation=35)
+        fig.tight_layout()
+        fig.savefig(CHART_DIR / "by_month.png", dpi=160)
+        plt.close(fig)
+
+    # 2. Топ-10 команд по суммарному количеству голов.
+    teams = sorted(
+        stats["team_goals"].items(),
+        key=lambda item: item[1],
+        reverse=True
+    )[:10]
+
+    if teams:
+        names = [item[0] for item in teams]
+        goals = [item[1] for item in teams]
+
+        fig, ax = plt.subplots()
+        ax.bar(names, goals)
+        ax.set_title("Топ-10 команд по забитым голам")
+        ax.set_xlabel("Команды")
+        ax.set_ylabel("Голы")
+        ax.tick_params(axis="x", rotation=35)
+        fig.tight_layout()
+        fig.savefig(CHART_DIR / "by_team.png", dpi=160)
+        plt.close(fig)
+
+    # 3. Гистограмма распределения общего количества голов за матч.
+    match_goals = stats["total_goals_per_match"]
+    if match_goals:
+        fig, ax = plt.subplots()
+        ax.hist(
+            match_goals,
+            bins=range(0, max(match_goals) + 2),
+            edgecolor="black"
+        )
+        ax.set_title("Распределение голов за матч")
+        ax.set_xlabel("Количество голов")
+        ax.set_ylabel("Количество матчей")
+        fig.tight_layout()
+        fig.savefig(CHART_DIR / "goals_distribution.png", dpi=160)
+        plt.close(fig)
+
+    # 4. Scatter: два числовых столбца CSV — удары хозяев (HS) и гостей (AS).
+    home_shots = []
+    away_shots = []
+    for row in data:
+        hs = to_number(row.get("HS"))
+        away = to_number(row.get("AS"))
+        if hs is not None and away is not None:
+            home_shots.append(hs)
+            away_shots.append(away)
+
+    if home_shots:
+        fig, ax = plt.subplots()
+        ax.scatter(home_shots, away_shots, alpha=0.6)
+        ax.set_title("Сравнение ударов хозяев и гостей")
+        ax.set_xlabel("Удары хозяев (HS)")
+        ax.set_ylabel("Удары гостей (AS)")
+        fig.tight_layout()
+        fig.savefig(CHART_DIR / "shots_scatter.png", dpi=160)
+        plt.close(fig)
