@@ -19,7 +19,7 @@
 ## Структура проекта
 
 ```text
-football_home_advantage/
+cs-project/
 ├── README.md
 ├── requirements.txt
 ├── data/
@@ -32,6 +32,7 @@ football_home_advantage/
 ├── charts/                  # четыре PNG создаются после запуска
 └── dashboard/
     └── LINK.txt             # ссылка на дашборд DataLens
+    └── dashboard.png
 ```
 
 ## Установка и запуск
